@@ -1,46 +1,72 @@
-# LocalDrop
+# 📦 LocalDrop
 
-LocalDrop is a JavaScript-only monorepo for fast device-to-device file sharing. Devices discover each other through a small signaling service, then transfer file bytes directly over an encrypted WebRTC data channel. There are no accounts, no database, and no cloud file upload.
+**Fast, private file sharing between nearby devices.**
 
-The working MVP includes room creation and joining, same-network WebRTC negotiation, drag-and-drop file selection, receiver approval, backpressure-aware chunking, streaming SHA-256 verification, progress and cancellation, and direct-to-folder receiving where the browser supports it.
+LocalDrop lets you send files directly from one device to another on the same network—no accounts, no cloud storage, and no complicated setup. Create a room, share the short code, choose a file, and send it. 🚀
 
-## Product guarantees
+## ✨ What makes it exciting?
 
-- Signaling carries room membership and WebRTC negotiation only.
-- Filenames and file bytes travel through the direct peer connection.
-- Same-network mode has no TURN relay, so LocalDrop never silently proxies a transfer through the cloud.
-- Rooms are limited to two peers and expire after inactivity.
+- ⚡ **Direct transfers** — files travel from browser to browser using WebRTC.
+- 🔒 **Private by design** — file contents are not uploaded to a cloud server.
+- 🙌 **No accounts** — open the app and start sharing.
+- 📱 **Works across devices** — use it on laptops, phones, and tablets with a modern browser.
+- ✅ **Safe receiving** — the receiver approves each file, with progress, cancellation, and SHA-256 verification.
 
-## Repository map
+## 🪄 How it works
 
-```text
-apps/
-  web/                 React + Vite product, WebRTC, and transfer engine
-  signaling-node/      Node/Express/WebSocket adapter for local or self-hosted use
-  signaling-worker/    Cloudflare Worker + Durable Object production adapter
-packages/
-  protocol/            Runtime-validated messages shared by every adapter
-docs/
-  decisions/           Architecture decision records (ADRs)
-  architecture.md      Boundaries and data flow
-  api.md               HTTP and WebSocket contract
-  deployment.md        Vercel and Cloudflare deployment shapes
-```
+1. One person creates a room.
+2. The other person joins using the room code.
+3. They select a file and LocalDrop sends it through an encrypted peer-to-peer connection.
 
-## Local development
+Cloudflare or the local Node.js server only helps the two devices connect. It does not receive or store the file itself.
 
-Requirements: Node.js 22 or newer.
+## 🛠️ Built with
+
+- **JavaScript** — one language across the project
+- **React + Vite** — fast, responsive web interface
+- **Node.js + Express** — local and self-hosted signaling server
+- **WebSocket** — real-time room coordination
+- **WebRTC** — encrypted device-to-device file transfers
+- **Cloudflare Workers + Durable Objects** — production signaling and hosting
+- **Vitest + ESLint** — testing and code quality
+
+## 💻 Run it locally
+
+You need Node.js 22 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-The web application runs at `http://localhost:5173`; the local signaling service runs at `http://localhost:8787`. Open the web app in two browsers, create a room on one, then enter the code on the other.
+Open `http://localhost:5173` in two browsers. Create a room in one and join it from the other.
 
-For testing across physical devices, use HTTPS. Browser security rules limit some file and cryptography APIs on plain LAN HTTP origins.
+> When testing between physical devices, use HTTPS. Some browser file and security features are restricted on plain local-network HTTP addresses.
 
-## Useful commands
+## 🚀 Deploy to Cloudflare
+
+```bash
+npm run build
+npm run deploy --workspace @localdrop/signaling-worker
+```
+
+The React app, signaling Worker, and room coordinator are deployed together. For a split Vercel setup, see [the deployment guide](docs/deployment.md).
+
+## 🗂️ Project structure
+
+```text
+apps/web/                 React web application and transfer engine
+apps/signaling-node/      Node.js signaling server for local use
+apps/signaling-worker/    Cloudflare production server
+packages/protocol/        Shared and validated message formats
+docs/                     Architecture, API, security, and deployment guides
+```
+
+## 🔐 Privacy at a glance
+
+LocalDrop has no user accounts, file database, or cloud file upload. Rooms support two devices and expire after inactivity. In same-network mode, transfers are never silently relayed through a cloud server.
+
+## 🧪 Check the project
 
 ```bash
 npm run check
@@ -48,10 +74,4 @@ npm test
 npm run build
 ```
 
-Read [the architecture](docs/architecture.md), [API contract](docs/api.md), and [security model](docs/security.md) before adding features. New code should follow the dependency rules documented there.
-
-## Deployment
-
-Cloudflare can host the complete product as one Worker: the React build is served as static assets and a Durable Object owns each signaling room. Run `npm run build`, then deploy the `@localdrop/signaling-worker` workspace.
-
-Vercel can host the React application using the root `vercel.json`. Set `VITE_SIGNAL_HTTP_URL` and `VITE_SIGNAL_WS_URL` to a deployed Cloudflare Worker or another WebSocket-capable Node host. Vercel Functions are not used for persistent signaling.
+Want to understand or extend it? Start with the [architecture](docs/architecture.md), [API contract](docs/api.md), and [security model](docs/security.md).
