@@ -1,0 +1,28 @@
+{
+  "name": "localdrop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Private, peer-to-peer file sharing for devices on the same network.",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n web,signal -c cyan,magenta \"npm run dev:web\" \"npm run dev:signal\"",
+    "dev:web": "npm run dev --workspace @localdrop/web",
+    "dev:signal": "npm run dev --workspace @localdrop/signaling-node",
+    "dev:worker": "npm run build:web && npm run dev --workspace @localdrop/signaling-worker",
+    "build": "npm run check && npm run build:web && npm run build:worker",
+    "build:web": "npm run build --workspace @localdrop/web",
+    "build:worker": "npm run build --workspace @localdrop/signaling-worker",
+    "check": "npm run check --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
